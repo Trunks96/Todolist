@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>I Miei Promemoria Smart</title>
+    <style>
+        :root {
+            --bg-color: #f4f6fa;
+            --card-bg: #ffffff;
+            --primary: #3b82f6;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            padding: 20px 10px;
+            margin: 0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        h1 {
+            margin: 10px 0 2px 0;
+            color: var(--text-main);
+            text-align: center;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .Sottotitolo-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding: 0 4px;
+        }
+
+        /* Pulsante Piccolo Calendario */
+        .btn-piccolo {
+            background: white;
+            color: var(--text-main);
+            border: 1px solid #cbd5e1;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .btn-piccolo:hover {
+            background: #f8fafc;
+            border-color: var(--primary);
+        }
+
+        .input-group {
+            background: var(--card-bg);
+            padding: 16px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            margin-bottom: 20px;
+        }
+
+        .text-row {
+            display: flex;
+            margin-bottom: 12px;
+        }
+
+        #nuovo-promemoria {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px 0 0 12px;
+            font-size: 16px;
+            outline: none;
+            background: #f8fafc;
+        }
+
+        #nuovo-promemoria:focus {
+            border-color: var(--primary);
+            background: white;
+        }
+
+        #btn-aggiungi {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 22px;
+            font-size: 24px;
+            border-radius: 0 12px 12px 0;
+            cursor: pointer;
+        }
+
+        .date-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .date-row input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #f8fafc;
+        }
+
+        #messaggio-vuoto {
+            color: var(--success);
+            font-weight: bold;
+            font-size: 1.2em;
+            text-align: center;
+            margin: 40px 0;
+            padding: 24px;
+            background: #ecfdf5;
+            border-radius: 16px;
+            border: 1px dashed var(--success);
+        }
+
+        .giorno-scheda { margin-bottom: 24px; }
+        .giorno-titolo { color: var(--text-muted); padding-left: 8px; margin-bottom: 8px; font-weight: 600; font-size: 14px; text-transform: capitalize; }
+        .lista-task { list-style: none; padding: 0; margin: 0; }
+
+        .swipe-container {
+            position: relative; background-color: #cbd5e1; border-radius: 12px; margin-bottom: 10px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.02); height: 78px;
+        }
+
+        .swipe-action-hint {
+            position: absolute; top: 0; width: 50%; height: 100%; display: flex; align-items: center; font-size: 14px; font-weight: bold; color: white; padding: 0 20px; box-sizing: border-box; z-index: 1; opacity: 0; transition: opacity 0.1s;
+        }
+        .swipe-hint-left { left: 0; background-color: var(--success); justify-content: flex-start; }
+        .swipe-hint-right { right: 0; background-color: var(--danger); justify-content: flex-end; }
+
+        .task-item {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: var(--card-bg); padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 15px; z-index: 2; cursor: grab; user-select: none; box-sizing: border-box; border-radius: 12px; border: 1px solid #f1f5f9;
+        }
+        .task-info { flex: 1; pointer-events: none; }
+        .task-testo { font-size: 16px; font-weight: 500; word-break: break-word; }
+        .task-ora { font-size: 12px; color: var(--text-muted); margin-top: 4px; display: flex; gap: 8px; }
+        .badge-sveglia { color: var(--warning); font-weight: 600; }
+
+        .btn-modifica {
+            border: none; background: #f1f5f9; color: var(--text-main); padding: 10px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; transition: background 0.2s; z-index: 10;
+        }
+        .btn-modifica:hover { background: #e2e8f0; }
+
+        /* --- CONTROLLI CRONOLOGIA COMPATTI --- */
+        .cronologia-sezione {
+            margin-top: 40px;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 20px;
+        }
+        .crono-bottoni-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .cronologia-lista { display: none; margin-top: 10px; padding: 0; list-style: none; }
+        .crono-item { background: #fff; padding: 12px; border-radius: 8px; margin-bottom: 8px; border-left: 5px solid #cbd5e1; font-size: 14px; }
+        .crono-item.fatto { border-left-color: var(--success); }
+        .crono-item.eliminato { border-left-color: var(--danger); }
+        .crono-meta { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+        /* --- CALENDARIO MODALE --- */
+        .cal-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); z-index: 2000; box-sizing: border-box; flex-direction: column; padding: 15px; overflow-y: auto; }
+        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .cal-titolo-mese { font-size: 20px; font-weight: 700; color: var(--text-main); text-transform: capitalize; }
+        .cal-nav-btn { background: #e2e8f0; border: none; padding: 8px 14px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .cal-chiudi-btn { background: var(--danger); color: white; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        
+        .cal-griglia-giorni { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: 600; color: var(--text-muted); font-size: 12px; margin-bottom: 5px; }
+        .cal-griglia-date { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; background: white; padding: 10px; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+        
+        .cal-cella { position: relative; min-height: 50px; background: #f8fafc; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; cursor: pointer; border: 1px solid transparent; }
+        .cal-cella:hover { background: #e2e8f0; }
+        .cal-cella.vuota { background: transparent; cursor: default; }
+        .cal-cella.oggi-evidenziato { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
+        
+        .cal-pallini-container { display: flex; gap: 2px; margin-top: 4px; justify-content: center; width: 100%; overflow: hidden; }
+        .cal-pallino { width: 5px; height: 5px; background-color: var(--primary); border-radius: 50%; display: inline-block; }
+        
+        .cal-dettaglio-giorno { margin-top: 15px; background: white; padding: 15px; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+        .cal-dettaglio-titolo { font-weight: 700; margin-bottom: 10px; font-size: 15px; color: var(--text-main); }
+        .cal-dettaglio-item { padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+        .cal-dettaglio-item:last-child { border-bottom: none; }
+
+        /* Modale Modifica */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 24px; border-radius: 16px; width: 90%; max-width: 340px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .modal-content h3 { margin: 0 0 16px 0; font-size: 18px; }
+        .modal-content label { font-size: 12px; color: var(--text-muted); font-weight: 600; display: block; margin-top: 10px;}
+        .modal-content input { width: 100%; padding: 12px; margin: 4px 0 10px 0; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 15px; }
+        .modal-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; }
+        .btn-modal { border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>I Miei Promemoria</h1>
+        
+        <div class="Sottotitolo-container">
+            <span style="color: var(--text-muted); font-size: 14px;">Gestione Smart & Sveglie</span>
+            <!-- Tasto Piccolo Calendario con Icona -->
+            <button class="btn-piccolo" onclick="apriCalendarioGrande()">📅 Calendario</button>
+        </div>
+        
+        <div class="input-group">
+            <div class="text-row">
+                <input type="text" id="nuovo-promemoria" placeholder="Es: domani riunione alle 15">
+                <button id="btn-aggiungi">+</button>
+            </div>
+            <div class="date-row">
+                <input type="date" id="input-data">
+                <input type="time" id="input-ora">
+            </div>
+        </div>
+
+        <div id="messaggio-vuoto">OGGI SEI LIBERO</div>
+        <div id="contenitore-giorni"></div>
+
+        <!-- SEZIONE CRONOLOGIA CON DUE TASTI PICCOLI -->
+        <div class="cronologia-sezione">
+            <div class="crono-bottoni-row">
+                <button class="btn-piccolo" onclick="toggleCronologia()">
+                    📁 Cronologia (<span id="crono-conteggio">0</span>) <span id="crono-freccia">▶</span>
+                </button>
+                <button class="btn-piccolo" style="color: var(--danger);" onclick="svuotaCronologia()">
+                    🗑️ Svuota
+                </button>
+            </div>
+            <ul id="cronologia-lista" class="cronologia-lista"></ul>
+        </div>
+    </div>
+
+    <!-- MODALE CALENDARIO MENSILE -->
+    <div id="modal-calendario-grande" class="cal-modal">
+        <div class="cal-header">
+            <button class="cal-nav-btn" onclick="cambiaMese(-1)">◀</button>
+            <div id="cal-titolo" class="cal-titolo-mese">Mese Anno</div>
+            <button class="cal-nav-btn" onclick="cambiaMese(1)">▶</button>
+            <button class="cal-chiudi-btn" onclick="chiudiCalendarioGrande()">Chiudi X</button>
+        </div>
+        
+        <div class="cal-griglia-giorni">
+            <div>LUN</div><div>MAR</div><div>MER</div><div>GIO</div><div>VEN</div><div>SAB</div><div>DOM</div>
+        </div>
+        
+        <div id="cal-griglia-date" class="cal-griglia-date"></div>
+        
+        <div class="cal-dettaglio-giorno">
+            <div id="cal-dettaglio-data-selezionata" class="cal-dettaglio-titolo">Seleziona un giorno per vedere i dettagli</div>
+            <div id="cal-dettaglio-lista-task"></div>
+        </div>
+    </div>
+
+    <!-- Modale Modifica Promemoria -->
+    <div id="modal-modifica" class="modal">
+        <div class="modal-content">
+            <h3>Impostazioni Promemoria</h3>
+            <label>Data Attività</label><input type="date" id="modal-data">
+            <label>Ora Attività</label><input type="time" id="modal-ora">
+            <label style="color: var(--warning);">⏰ Imposta Sveglia Oraria (Opzionale)</label><input type="time" id="modal-sveglia">
+            
+            <div class="modal-buttons">
+                <button class="btn-modal" style="background:#f1f5f9; color:var(--text-main);" onclick="chiudiModal()">Annulla</button>
+                <button class="btn-modal" style="background:var(--primary); color:white;" onclick="salvaModifiche()">Salva</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // MODIFICA: Carichiamo i dati memorizzati nel telefono all'avvio (se esistono)
+        let promemoriaList = JSON.parse(localStorage.getItem('promemoriaList')) || [];
+        let cronologiaList = JSON.parse(localStorage.getItem('cronologiaList')) || [];
+        
+        let idInModifica = null;
+        let dataCalendarioCorrente = new Date();
+
+        const inputTesto = document.getElementById('nuovo-promemoria');
+        const inputData = document.getElementById('input-data');
+        const inputOra = document.getElementById('input-ora');
+        const btnAggiungi = document.getElementById('btn-aggiungi');
+        const messaggioVuoto = document.getElementById('messaggio-vuoto');
+        const contenitoreGiorni = document.getElementById('contenitore-giorni');
+        const listaCronoUI = document.getElementById('cronologia-lista');
+        const conteggioCronoUI = document.getElementById('crono-conteggio');
+
+        const oggiISO = new Date().toISOString().split('T')[0];
+        inputData.value = oggiISO;
+
+        const mappaNumeri = {
+            'un': 1, 'uno': 1, 'due': 2, 'tre': 3, 'quattro': 4, 'cinque': 5,
+            'sei': 6, 'sette': 7, 'otto': 8, 'nove': 9, 'dieci': 10
+        };
+
+        // AGGIUNTA: Funzione globale per salvare lo stato attuale nel telefono
+        function salvaNelTelefono() {
+            localStorage.setItem('promemoriaList', JSON.stringify(promemoriaList));
+            localStorage.setItem('cronologiaList', JSON.stringify(cronologiaList));
+        }
+
+        // --- PARSER INTELLIGENTE ---
+        inputTesto.addEventListener('input', function() {
+            let testo = inputTesto.value.toLowerCase();
+            let dataSelezionata = new Date();
+            let dataRilevata = false;
+
+            if (testo.includes('dopo domani') || testo.includes('dopodomani')) {
+                dataSelezionata.setDate(dataSelezionata.getDate() + 2);
+                dataRilevata = true;
+            }
+            else if (testo.includes('fra una settimana') || testo.includes('tra una settimana')) {
+                dataSelezionata.setDate(dataSelezionata.getDate() + 7);
+                dataRilevata = true;
+            }
+            else {
+                const regexGiorni = /(?:fra|tra)\s+(\d+|un|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\s+giorn/i;
+                const matchGiorni = testo.match(regexGiorni);
+                
+                if (matchGiorni) {
+                    let valore = matchGiorni[1];
+                    let giorniDaAggiungere = mappaNumeri[valore] !== undefined ? mappaNumeri[valore] : parseInt(valore, 10);
+                    if(!isNaN(giorniDaAggiungere)) {
+                        dataSelezionata.setDate(dataSelezionata.getDate() + giorniDaAggiungere);
+                        dataRilevata = true;
+                    }
+                }
+                else if (testo.includes('domani')) {
+                    dataSelezionata.setDate(dataSelezionata.getDate() + 1);
+                    dataRilevata = true;
+                } else if (testo.includes('oggi')) {
+                    dataRilevata = true;
+                }
+            }
+
+            if (dataRilevata) {
+                inputData.value = dataSelezionata.toISOString().split('T')[0];
+            } else {
+                inputData.value = oggiISO;
+            }
+
+            let oraImpostata = false;
+            const regexOraCompleta = /(\d{1,2})[:.](\d{2})/;
+            const matchOraCompleta = testo.match(regexOraCompleta);
+            
+            if (matchOraCompleta) {
+                let ore = matchOraCompleta[1].padStart(2, '0');
+                let minuti = matchOraCompleta[2];
+                inputOra.value = `${ore}:${minuti}`;
+                oraImpostata = true;
+            } 
+            
+            if (!oraImpostata) {
+                const regexOraSemplice = /alle\s+(\d{1,2})(?!\s*\d*[:.])\b/i;
+                const matchOraSemplice = testo.match(regexOraSemplice);
+                if (matchOraSemplice) {
+                    let ore = matchOraSemplice[1].padStart(2, '0');
+                    if (parseInt(ore, 10) < 24) {
+                        inputOra.value = `${ore}:00`;
+                        oraImpostata = true;
+                    }
+                }
+            }
+            if (!oraImpostata) inputOra.value = '';
+        });
+
+        function formattaTitoloGiorno(dataString) {
+            const dataTarget = new Date(dataString);
+            dataTarget.setHours(0,0,0,0);
+            const dataOggi = new Date();
+            dataOggi.setHours(0,0,0,0);
+
+            const differenzaGiorni = Math.round((dataTarget.getTime() - dataOggi.getTime()) / (1000 * 60 * 60 * 24));
+
+            if (differenzaGiorni === 0) return "Oggi";
+            if (differenzaGiorni === 1) return "Domani";
+            if (differenzaGiorni === 2) return "Dopodomani";
+
+            const giornoCorrenteCorretto = dataOggi.getDay() === 0 ? 7 : dataOggi.getDay();
+            const inizioSettimana = new Date(dataOggi);
+            inizioSettimana.setDate(dataOggi.getDate() - (giornoCorrenteCorretto - 1));
+            const fineSettimana = new Date(inizioSettimana);
+            fineSettimana.setDate(inizioSettimana.getDate() + 6);
+
+            if (dataTarget >= inizioSettimana && dataTarget <= fineSettimana) {
+                return `Questo ${dataTarget.toLocaleDateString('it-IT', { weekday: 'long' })}`;
+            }
+            return dataTarget.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        // --- AGGIUNTA ---
+        function aggiungiPromemoria() {
+            const testoOriginale = inputTesto.value.trim();
+            const data = inputData.value;
+            const ora = inputOra.value || "00:00";
+
+            if (!testoOriginale) return;
+
+            let testoPulito = inputTesto.value
+                .replace(/dopo\s+domani/i, '')
+                .replace(/dopodomani/i, '')
+                .replace(/domani/i, '')
+                .replace(/oggi/i, '')
+                .replace(/(?:fra|tra)\s+una\s+settimana/i, '')
+                .replace(/(?:fra|tra)\s+(?:\d+|un|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\s+giorni/i, '')
+                .replace(/alle\s+\d{1,2}[:.]\d{2}/i, '')
+                .replace(/\d{1,2}[:.]\d{2}/i, '')
+                .replace(/alle\s+\d{1,2}/i, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            if(testoPulito === "") testoPulito = testoOriginale;
+
+            promemoriaList.push({
+                id: Date.now(),
+                testo: testoPulito,
+                data: data,
+                ora: ora,
+                sveglia: null,
+                svegliaSuonata: false
+            });
+            
+            inputTesto.value = '';
+            inputData.value = oggiISO;
+            inputOra.value = '';
+
+            salvaNelTelefono(); // MODIFICA: salvataggio
+            renderizzaPromemoria();
+        }
+
+        // --- CALENDARIO MENSILE ---
+        function apriCalendarioGrande() {
+            document.getElementById('modal-calendario-grande').style.display = 'flex';
+            renderizzaCalendarioGrande();
+        }
+
+        function chiudiCalendarioGrande() {
+            document.getElementById('modal-calendario-grande').style.display = 'none';
+        }
+
+        function cambiaMese(direzione) {
+            dataCalendarioCorrente.setMonth(dataCalendarioCorrente.getMonth() + direzione);
+            renderizzaCalendarioGrande();
+        }
+
+        function renderizzaCalendarioGrande() {
+            const griglia = document.getElementById('cal-griglia-date');
+            const titolo = document.getElementById('cal-titolo');
+            griglia.innerHTML = '';
+            
+            const anno = dataCalendarioCorrente.getFullYear();
+            const mese = dataCalendarioCorrente.getMonth();
+            titolo.textContent = dataCalendarioCorrente.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+
+            const primoGiornoMese = new Date(anno, mese, 1);
+            let giornoSettimanaInizio = primoGiornoMese.getDay() - 1;
+            if (giornoSettimanaInizio === -1) giornoSettimanaInizio = 6; 
+
+            const totaleGiorniMese = new Date(anno, mese + 1, 0).getDate();
+
+            for (let i = 0; i < giornoSettimanaInizio; i++) {
+                const cellaVuota = document.createElement('div');
+                cellaVuota.className = 'cal-cella vuota';
+                griglia.appendChild(cellaVuota);
+            }
+
+            const oggiConfronto = new Date().toISOString().split('T')[0];
+
+            for (let giorno = 1; giorno <= totaleGiorniMese; giorno++) {
+                const cella = document.createElement('div');
+                cella.className = 'cal-cella';
+                cella.textContent = giorno;
+
+                const meseStringa = String(mese + 1).padStart(2, '0');
+                const giornoStringa = String(giorno).padStart(2, '0');
+                const dataCellaISO = `${anno}-${meseStringa}-${giornoStringa}`;
+
+                if (dataCellaISO === oggiConfronto) {
+                    cella.classList.add('oggi-evidenziato');
+                }
+
+                const impegniDelGiorno = promemoriaList.filter(p => p.data === dataCellaISO);
+                if (impegniDelGiorno.length > 0) {
+                    const palliniContainer = document.createElement('div');
+                    palliniContainer.className = 'cal-pallini-container';
+                    impegniDelGiorno.slice(0, 4).forEach(() => {
+                        const pallino = document.createElement('div');
+                        pallino.className = 'cal-pallino';
+                        palliniContainer.appendChild(pallino);
+                    });
+                    cella.appendChild(palliniContainer);
+                }
+
+                cella.addEventListener('click', () => {
+                    mostraDettagliGiornoCalendario(dataCellaISO);
+                });
+                griglia.appendChild(cella);
+            }
+        }
+
+        function mostraDettagliGiornoCalendario(dataISO) {
+            const containerTitolo = document.getElementById('cal-dettaglio-data-selezionata');
+            const containerLista = document.getElementById('cal-dettaglio-lista-task');
+            containerLista.innerHTML = '';
+
+            const dataObj = new Date(dataISO);
+            containerTitolo.textContent = "Impegni di: " + dataObj.toLocaleDateString('it-IT', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+
+            const impegni = promemoriaList.filter(p => p.data === dataISO).sort((a,b) => a.ora.localeCompare(b.ora));
+            if (impegni.length === 0) {
+                containerLista.innerHTML = '<div style="color:var(--text-muted); font-size:14px;">Nessun impegno pianificato per questo giorno.</div>';
+                return;
+            }
+
+            impegni.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'cal-dettaglio-item';
+                let svegliaInfo = item.sveglia ? ` 🔔 (Sveglia ore ${item.sveglia})` : '';
+                div.innerHTML = `<strong>⏰ Ore ${item.ora}${svegliaInfo}:</strong> ${item.testo}`;
+                containerLista.appendChild(div);
+            });
+        }
+
+        // --- GESTIONE CRONOLOGIA ---
+        function spostaInCronologia(item, motivo) {
+            const adesso = new Date();
+            const timestamp = adesso.toLocaleDateString('it-IT') + ' alle ' + adesso.toLocaleTimeString('it-IT', {hour: '2-digit', minute:'2-digit'});
+            cronologiaList.unshift({
+                testo: item.testo, dataOriginale: item.data, oraOriginale: item.ora, stato: motivo, quando: timestamp
+            });
+            salvaNelTelefono(); // MODIFICA: salvataggio
+            renderizzaCronologia();
+        }
+
+        function renderizzaCronologia() {
+            listaCronoUI.innerHTML = '';
+            conteggioCronoUI.textContent = cronologiaList.length;
+            cronologiaList.forEach(item => {
+                const li = document.createElement('li');
+                li.className = `crono-item ${item.stato}`;
+                const etichettaStato = item.stato === 'fatto' ? '✅ Completato' : '❌ Eliminato';
+                li.innerHTML = `
+                    <div><strong>${item.testo}</strong></div>
+                    <div class="crono-meta">Scadenza: ${item.dataOriginale} ore ${item.oraOriginale}</div>
+                    <div class="crono-meta" style="font-weight:600; color: ${item.stato === 'fatto' ? 'var(--success)' : 'var(--danger)'};">${etichettaStato} il ${item.quando}</div>
+                `;
+                listaCronoUI.appendChild(li);
+            });
+        }
+
+        function toggleCronologia() {
+            const freccia = document.getElementById('crono-freccia');
+            if (listaCronoUI.style.display === 'block') {
+                listaCronoUI.style.display = 'none'; freccia.textContent = '▶';
+            } else {
+                listaCronoUI.style.display = 'block'; freccia.textContent = '▼';
+            }
+        }
+
+        function svuotaCronologia() {
+            if(cronologiaList.length === 0) return;
+            if(confirm("Vuoi cancellare definitivamente tutta la cronologia?")) {
+                cronologiaList = [];
+                salvaNelTelefono(); // MODIFICA: salvataggio
+                renderizzaCronologia();
+                listaCronoUI.style.display = 'none';
+                document.getElementById('crono-freccia').textContent = '▶';
+            }
+        }
+
+        // --- RENDERING ELENCO PRINCIPALE ---
+        function renderizzaPromemoria() {
+            contenitoreGiorni.innerHTML = '';
+            if (promemoriaList.length === 0) {
+                messaggioVuoto.style.display = 'block'; return;
+            }
+            messaggioVuoto.style.display = 'none';
+
+            promemoriaList.sort((a, b) => {
+                if (a.data !== b.data) return a.data.localeCompare(b.data);
+                return a.ora.localeCompare(b.ora);
+            });
+
+            const gruppi = {};
+            promemoriaList.forEach(item => {
+                if (!gruppi[item.data]) gruppi[item.data] = [];
+                gruppi[item.data].push(item);
+            });
+
+            for (const dataString in gruppi) {
+                const scheda = document.createElement('div');
+                scheda.className = 'giorno-scheda';
+                scheda.innerHTML = `<div class="giorno-titolo">${formattaTitoloGiorno(dataString)}</div>`;
+                
+                const ul = document.createElement('ul');
+                ul.className = 'lista-task';
+
+                gruppi[dataString].forEach(item => {
+                    const swipeContainer = document.createElement('div');
+                    swipeContainer.className = 'swipe-container';
+
+                    const hintLeft = document.createElement('div');
+                    hintLeft.className = 'swipe-action-hint swipe-hint-left';
+                    hintLeft.textContent = 'SPOSTA IN FATTI';
+                    const hintRight = document.createElement('div');
+                    hintRight.className = 'swipe-action-hint swipe-hint-right';
+                    hintRight.textContent = 'SPOSTA IN ELIMINATI';
+
+                    const li = document.createElement('li');
+                    li.className = 'task-item';
+                    let svegliaInfo = item.sveglia ? `<span class="badge-sveglia">🔔 Sveglia ore ${item.sveglia}</span>` : '';
+                    li.innerHTML = `
+                        <div class="task-info">
+                            <div class="task-testo">${item.testo}</div>
+                            <div class="task-ora">⏰ Attività: Ore ${item.ora} ${svegliaInfo}</div>
+                        </div>
+                    `;
+
+                    const btnModifica = document.createElement('button');
+                    btnModifica.className = 'btn-modifica'; btnModifica.textContent = '⚙️';
+                    btnModifica.addEventListener('click', (e) => { e.stopPropagation(); apriModal(item.id); });
+                    li.appendChild(btnModifica);
+
+                    let startX = 0; let isDragging = false;
+                    function startDrag(e) {
+                        if(e.target.classList.contains('btn-modifica')) return;
+                        startX = e.type.includes('mouse') ? e.pageX : e.touches[0].clientX;
+                        isDragging = true; li.style.transition = 'none';
+                    }
+                    function moveDrag(e) {
+                        if (!isDragging) return;
+                        let currentX = e.type.includes('mouse') ? e.pageX : e.touches[0].clientX;
+                        let diffX = currentX - startX;
+                        if (Math.abs(diffX) < 180) li.style.transform = `translateX(${diffX}px)`;
+                        if (diffX > 30) { hintLeft.style.opacity = '1'; hintRight.style.opacity = '0'; } 
+                        else if (diffX < -30) { hintRight.style.opacity = '1'; hintLeft.style.opacity = '0'; } 
+                        else { hintLeft.style.opacity = '0'; hintRight.style.opacity = '0'; }
+                    }
+                    function endDrag(e) {
+                        if (!isDragging) return;
+                        isDragging = false;
+                        let fineX = e.type.includes('mouse') ? e.pageX : (e.changedTouches ? e.changedTouches[0].clientX : startX);
+                        let diffX = fineX - startX;
+                        li.style.transition = 'transform 0.2s ease-out';
+                        hintLeft.style.opacity = '0'; hintRight.style.opacity = '0';
+
+                        if (diffX > 100) {
+                            spostaInCronologia(item, 'fatto');
+                            promemoriaList = promemoriaList.filter(p => p.id !== item.id);
+                            salvaNelTelefono(); // MODIFICA: salvataggio
+                            renderizzaPromemoria();
+                            if(document.getElementById('modal-calendario-grande').style.display === 'flex') renderizzaCalendarioGrande();
+                        } else if (diffX < -100) {
+                            spostaInCronologia(item, 'eliminato');
+                            promemoriaList = promemoriaList.filter(p => p.id !== item.id);
+                            salvaNelTelefono(); // MODIFICA: salvataggio
+                            renderizzaPromemoria();
+                            if(document.getElementById('modal-calendario-grande').style.display === 'flex') renderizzaCalendarioGrande();
+                        } else { li.style.transform = 'translateX(0)'; }
+                    }
+
+                    li.addEventListener('touchstart', startDrag); li.addEventListener('touchmove', moveDrag); li.addEventListener('touchend', endDrag);
+                    li.addEventListener('mousedown', startDrag); li.addEventListener('mousemove', moveDrag); li.addEventListener('mouseup', endDrag); li.addEventListener('mouseleave', endDrag);
+
+                    swipeContainer.appendChild(hintLeft); swipeContainer.appendChild(hintRight); swipeContainer.appendChild(li);
+                    ul.appendChild(swipeContainer);
+                });
+
+                scheda.appendChild(ul); contenitoreGiorni.appendChild(scheda);
+            }
+        }
+
+        // --- MODALE MODIFICA ---
+        function apriModal(id) {
+            idInModifica = id;
+            const item = promemoriaList.find(p => p.id === id);
+            document.getElementById('modal-data').value = item.data;
+            document.getElementById('modal-ora').value = item.ora;
+            document.getElementById('modal-sveglia').value = item.sveglia || "";
+            document.getElementById('modal-modifica').style.display = 'flex';
+        }
+        function chiudiModal() { document.getElementById('modal-modifica').style.display = 'none'; idInModifica = null; }
+        
+        function salvaModifiche() {
+            const nuovaData = document.getElementById('modal-data').value;
+            const nuovaOra = document.getElementById('modal-ora').value;
+            const nuovaSveglia = document.getElementById('modal-sveglia').value;
+
+            if(!nuovaData) return;
+
+            const item = promemoriaList.find(p => p.id === idInModifica);
+            if (item) {
+                item.data = nuovaData;
+                item.ora = nuovaOra || "00:00";
+                item.sveglia = nuovaSveglia || null;
+                item.svegliaSuonata = false;
+            }
+            chiudiModal();
+            salvaNelTelefono(); // MODIFICA: salvataggio
+            renderizzaPromemoria();
+            if(document.getElementById('modal-calendario-grande').style.display === 'flex') renderizzaCalendarioGrande();
+        }
+
+        // --- SVEGLIE ATTIVE ---
+        function avviaControlloSveglie() {
+            setInterval(() => {
+                const adesso = new Date();
+                const dataOdiernaCompleta = adesso.toISOString().split('T')[0];
+                const oraCorrenteEdEstesa = adesso.toTimeString().split(' ')[0].substring(0, 5);
+
+                let statoCambiato = false; // MODIFICA: tracciamo se una sveglia suona per salvare lo stato "suonata"
+
+                promemoriaList.forEach(item => {
+                    if (item.sveglia && item.data === dataOdiernaCompleta && item.sveglia === oraCorrenteEdEstesa && !item.svegliaSuonata) {
+                        item.svegliaSuonata = true;
+                        statoCambiato = true;
+                        eseguiSuonoSveglia();
+                        alert(`⏰ SVEGLIA PROMEMORIA!\n\nAttività: ${item.testo}\nOra pianificata: ${item.ora}`);
+                    }
+                });
+
+                if(statoCambiato) salvaNelTelefono();
+            }, 1000);
+        }
+
+        function eseguiSuonoSveglia() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                let osc1 = audioCtx.createOscillator(); let gain1 = audioCtx.createGain();
+                osc1.type = 'sine'; osc1.frequency.setValueAtTime(880, audioCtx.currentTime);
+                osc1.connect(gain1); gain1.connect(audioCtx.destination);
+                osc1.start(); gain1.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gain1.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3); osc1.stop(audioCtx.currentTime + 0.3);
+                setTimeout(() => {
+                    let osc2 = audioCtx.createOscillator(); let gain2 = audioCtx.createGain();
+                    osc2.type = 'sine'; osc2.frequency.setValueAtTime(880, audioCtx.currentTime);
+                    osc2.connect(gain2); gain2.connect(audioCtx.destination);
+                    osc2.start(); gain2.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                    gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3); osc2.stop(audioCtx.currentTime + 0.3);
+                }, 400);
+            } catch (e) { console.log("Audio bloccato."); }
+        }
+
+        btnAggiungi.addEventListener('click', aggiungiPromemoria);
+        inputTesto.addEventListener('keypress', function(e) { if (e.key === 'Enter') aggiungiPromemoria(); });
+        
+        // MODIFICA: Al primo avvio della pagina, renderizziamo i vecchi dati caricati
+        renderizzaPromemoria();
+        renderizzaCronologia();
+        avviaControlloSveglie();
+    </script>
+</body>
+</html>
